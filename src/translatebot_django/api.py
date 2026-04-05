@@ -8,6 +8,7 @@ def translate(
     overwrite=False,
     apps=None,
     models=None,
+    model=None,
     batch_size=None,
 ):
     """Translate PO files and/or model fields programmatically.
@@ -34,6 +35,10 @@ def translate(
             - ``True`` or ``[]``: translate all registered model fields.
             - A list of model names (e.g. ``["Article", "Product"]``):
               translate only those models.
+        model: LiteLLM model name to use for this call (e.g. ``"gpt-4o"`` or
+            ``"claude-3-5-haiku-20241022"``). When provided, overrides
+            ``TRANSLATEBOT_MODEL`` in settings. Ignored when using the DeepL
+            provider.
         batch_size: Maximum number of strings per translation batch. When set,
              overrides the provider's automatic batching. Reduce this if the AI
              model fails on large or complex inputs.
@@ -101,6 +106,9 @@ def translate(
                 "models must be True, a list of model names, or None. "
                 f"Got {type(models).__name__}."
             )
+
+    if model is not None:
+        kwargs["model"] = model
 
     if batch_size is not None:
         if isinstance(batch_size, int):
